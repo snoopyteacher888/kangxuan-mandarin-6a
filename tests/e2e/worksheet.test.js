@@ -21,10 +21,11 @@ test('home button opens the worksheet; sections, toggles and shuffle work', asyn
   await p.click('.ws-open');
   await p.waitForSelector('.ws-sheet');
   await p.waitForFunction(n => { const t = document.querySelector('.ws-title'); return t && t.innerText.replace(/[\uDB40-\uDBFF][\uDC00-\uDFFF]/g, '').includes('第 ' + n + ' 課'); }, '1'); assert.match(await p.locator('.ws-title').first().innerText(), /第 1 課/);
-  // 沒有教室密碼：顯示輸入密碼，沒有閱讀理解（第 6 課是測試用的加密課文）
+  // 課文公開：第 6 課（虛構課文）的閱讀理解直接出現，不用密碼
   await p.selectOption('.ws-lesson', 'L06');
-  await p.waitForSelector('.ws-unlock');
-  assert.equal(await p.locator('.ws-reading').count(), 0);
+  await p.waitForSelector('.ws-reading');
+  /* 字型載完會重新分頁（一大題可能跨兩欄），等它排好再數 */
+  await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(1500);
   const secs = await p.locator('.ws-sheet:not(.ws-answers) .ws-sec').count();
   assert.ok(secs >= 5);
   assert.equal(await p.locator('.ws-answers').count(), 1);
