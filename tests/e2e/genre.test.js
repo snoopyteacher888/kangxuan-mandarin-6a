@@ -172,6 +172,20 @@ test('做到一半離開，下次從沒做完的那一步接著做，紀錄完�
   assert.deepEqual(p.errors, []);
 });
 
+test('認識卡一進來就有「下一步」，不用等念完（老師要求）', async () => {
+  const p = await page(390);
+  /* 語音一直念不完 */
+  await p.addInitScript(() => { window.speechSynthesis.speak = () => {}; });
+  const id = LESSONS[0], know = TEXT[id].genre.steps.find(s => s.type === 'learn');
+  await p.goto(BASE + '#/' + id + '/quiz?s=bear&step=' + know.key);
+  await p.waitForSelector('.learn-card');
+  for (let i = 0; i < know.cards.length; i++) {
+    await p.waitForSelector('.btn-next:not([hidden])', { timeout: 1000 });
+    await p.click('.btn-next:not([hidden])');
+  }
+  assert.deepEqual(p.errors, []);
+});
+
 for (const id of LESSONS) for (const width of [390, 1000]) {
   test(`${id}（寬 ${width}）：理解提問每一步做完，送出紀錄`, async () => {
     const p = await page(width), steps = expected(id, words(id));

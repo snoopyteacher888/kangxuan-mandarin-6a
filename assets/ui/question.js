@@ -358,6 +358,7 @@
       /* 念完（true）或沒有語音（undefined）就出現；被別的喇叭打斷（false）就等時間到 */
       H3A.tts.speak(say).then(function (ok) { if (ok !== false) reveal(); }, reveal);
       setTimeout(reveal, String(say).length * 400 + 5000);
+      if (q.noWait) reveal();
     }
     show();
   }

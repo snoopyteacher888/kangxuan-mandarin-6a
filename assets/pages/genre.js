@@ -8,12 +8,15 @@
 
   function learnCard(c) {
     var say = c.title + '。' + c.text + (c.example ? '例如：' + c.example : '');
-    return H3A.ui.flow.learn(c.title, function () {
+    var q = H3A.ui.flow.learn(c.title, function () {
       return h('div', { class: 'learn-box' }, h('div', { class: 'learn-card' },
         h('p', { class: 'learn-text' }, c.text),
         c.example ? h('p', { class: 'learn-eg' }, h('span', { class: 'learn-eg-tag' }, '例如'), c.example) : null,
         H3A.ui.speaker(say, null)));
     }, say);
+    /* 認識卡不用等念完，一進來就能按下一步（老師要求） */
+    q.noWait = true;
+    return q;
   }
   function questions(s, r) {
     if (s.type === 'learn') return s.cards.map(learnCard);
