@@ -18,10 +18,13 @@
     function round(k) {
       if (k >= rounds.length) return finish();
       var set = rounds[k];
-      var cards = H3A.quizgen.shuffle(set.map(function (v) { return { v: v, kind: 'pic' }; }).concat(set.map(function (v) { return { v: v, kind: 'word' }; })), r);
+      var kinds = set[0].a !== undefined ? ['a', 'b'] : ['pic', 'word'];
+      var cards = H3A.quizgen.shuffle(set.map(function (v) { return { v: v, kind: kinds[0] }; }).concat(set.map(function (v) { return { v: v, kind: kinds[1] }; })), r);
       var open = [], busy = false, left = set.length;
       H3A.ui.clear(stage);
-      var say = '翻開兩張牌，找出一樣的圖片和語詞';
+      /* 文字配對（v.a、v.b）：兩種牌背顏色不一樣，孩子知道要各翻一張 */
+      var texts = set[0].a !== undefined;
+      var say = texts ? '翻一張橘色的牌、一張藍色的牌，找出可以配成一對的' : '翻開兩張牌，找出一樣的圖片和語詞';
       stage.appendChild(h('p', { class: 'round-no' }, '第 ' + (k + 1) + ' / ' + rounds.length + ' 回'));
       var feedback = h('div', { class: 'feedback', role: 'status' });
       var grid = h('div', { class: 'mem-grid' });
@@ -29,12 +32,17 @@
         k + 1 < rounds.length ? '下一回 ▶' : '完成 ▶');
       cards.forEach(function (c) {
         /* 文字卡翻開不念，按卡上的喇叭才念；圖片卡翻開就念（老師要求） */
-        var face = c.kind === 'pic' ? H3A.ui.picture(ctx.lessonId, c.v.img, c.v.word) : [h('span', { class: 'mem-word' }, c.v.word),
-          h('span', { class: 'mem-say', role: 'button', tabindex: '0', 'aria-label': '念出來', onclick: function (e) { e.stopPropagation(); H3A.tts.speak(c.v.word); } }, '🔊')];
-        var btn = h('button', { type: 'button', class: 'mem-card', 'data-id': c.v.id, 'data-kind': c.kind, 'aria-label': '翻牌' },
+        var word = c.kind === 'a' ? c.v.a : c.kind === 'b' ? c.v.b : c.v.word;
+        var face = c.kind === 'pic' ? H3A.ui.picture(ctx.lessonId, c.v.img, c.v.word) : [h('span', { class: 'mem-word' }, word),
+          h('span', { class: 'mem-say', role: 'button', tabindex: '0', 'aria-label': '念出來', onclick: function (e) { e.stopPropagation(); H3A.tts.speak(word); } }, '🔊')];
+        var btn = h('button', { type: 'button', class: 'mem-card' + (texts ? ' text side-' + c.kind : ''), 'data-id': c.v.id, 'data-kind': c.kind, 'aria-label': '翻牌' },
           h('span', { class: 'mem-back', 'aria-hidden': 'true' }, '❓'), h('span', { class: 'mem-face' }, face));
         btn.onclick = function () {
           if (busy || btn.classList.contains('open') || btn.classList.contains('matched')) return;
+          /* 文字配對要一張橘、一張藍：同色的第二張不翻，免得孩子白白算錯 */
+          if (texts && open.length === 1 && open[0].c.kind === c.kind) {
+            feedback.className = 'feedback'; feedback.textContent = '這次翻' + (c.kind === 'a' ? '藍' : '橘') + '色的牌。'; return;
+          }
           btn.classList.add('open'); if (c.kind === 'pic') H3A.tts.speak(c.v.word);
           open.push({ btn: btn, c: c });
           if (open.length < 2) return;

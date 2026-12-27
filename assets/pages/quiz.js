@@ -44,9 +44,10 @@
       var qs = ctx.lesson.quiz.filter(function (q) { return lv(q.id, 'extract') === L.key; });
       var choices = (ctx.words && ctx.words.talkChoices) || {};
       var ts = talk.filter(function (x) { return choices[x.id] && lv(x.id, 'evaluate') === L.key; });
-      if (!qs.length && !ts.length) return {};
-      return { key: L.key, name: L.name, say: L.say, make: function (r) { return qs.map(function (q) { return prep(q, r); }).concat(ts.map(function (x) { return talkQ(x, ctx.words, r); }).filter(Boolean)); } };
+      if (!qs.length && !ts.length) return { key: L.key, step: null };
+      return { key: L.key, step: { key: L.key, name: L.name, say: L.say, make: function (r) { return qs.map(function (q) { return prep(q, r); }).concat(ts.map(function (x) { return talkQ(x, ctx.words, r); }).filter(Boolean)); } } };
     });
-    H3A.ui.runSteps(main, ctx, 'quiz', steps, function () { run(main, ctx); });
+    /* 文體訓練（起因經過結果、論點論據論證、詩的比喻）插在理解題中間；步驟變多，做完一步就記住 */
+    H3A.ui.runSteps(main, ctx, 'quiz', H3A.genreSteps(ctx.lesson, steps), function () { run(main, ctx); }, { resume: !!ctx.lesson.genre });
   };
 })(this);

@@ -182,7 +182,7 @@
     }
     function qTextIn(id, lesson, lessonId) {
       if (lesson) {
-        var q = lesson.quiz.concat(lesson.testExtra, lesson.talk || []).filter(function (x) { return x.id === id; })[0];
+        var q = lesson.quiz.concat(lesson.testExtra, lesson.talk || [], H3A.reviewgen.genreItems(lesson)).filter(function (x) { return x.id === id; })[0];
         if (q) return q.prompt;
         var map = lesson.storyMap;
         if (map && id === 'tail') return '課文地圖：結論';

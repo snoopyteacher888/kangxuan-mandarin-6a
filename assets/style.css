@@ -1603,3 +1603,39 @@ html.zhuyin .zy-only { display: inline-block; font-size: 2em; line-height: 1; ve
 .vs-page .team-msg:not(:empty) { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 12px; }
 .vs-page .team-msg p { margin: 0; font-size: 1.15rem; }
 .vs-page .team-msg button { margin: 0; min-height: 44px; }
+/* 大意小偵探：拖長句子（手機、平板都不超出畫面） */
+.prompt.long-slot { flex-wrap: wrap; }
+.prompt.long-slot h2 { font-size: 1.4em; line-height: 2; display: block; text-align: left; flex: 1 1 100%; min-width: 0; max-width: 100%; }
+.long-slot .drop-slot { display: inline-block; white-space: normal; min-width: 6em; max-width: calc(100% - 1.5em); height: auto; vertical-align: middle; }
+.long-slot .drop-slot.filled { white-space: normal; font-size: 1em; padding: 2px 12px; }
+.options.drag-opts.long { flex-direction: column; align-items: stretch; flex-wrap: nowrap; max-width: 760px; }
+.options.drag-opts.long .option-wrap { flex: 0 0 auto !important; width: 100%; min-width: 0; }
+.options.drag-opts.long .drag-tile { width: 100%; min-height: 64px !important; padding: 10px 16px; }
+.options.drag-opts.long .drag-tile .option-text { white-space: normal; font-size: 1.25em; }
+.options.drag-opts.long .drag-tile.has-check { padding-left: 80px !important; }
+/* 大意小偵探：認識卡、拖方塊、文字翻牌 */
+.learn-card { background: #fff; border: 3px solid #E8CFAE; border-radius: 20px; padding: 20px; max-width: 760px; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.learn-text { font-size: 1.6em; font-weight: 700; margin: 0; line-height: 2; }
+.learn-eg { font-size: 1.25em; margin: 0; line-height: 2; background: #FFF4DD; border-radius: 14px; padding: 8px 16px; }
+.learn-eg-tag { display: inline-block; background: var(--brand); color: #fff; border-radius: 10px; padding: 0 10px; margin-right: 8px; font-size: .9em; }
+.sort-area { display: block; max-width: 980px; margin: 0 auto; }
+.sort-count { text-align: center; font-weight: 700; font-size: 1.15em; margin: 6px 0; }
+.sort-tray { display: flex; gap: 10px; align-items: center; justify-content: center; min-height: 80px; }
+.sort-card { flex: 0 1 560px; min-width: 0; min-height: 72px; background: #fff; border: 3px solid var(--brand); border-radius: 16px; box-shadow: 0 5px 0 #E8CFAE; padding: 10px 16px; font-size: 1.35em; font-weight: 700; line-height: 1.9; cursor: grab; }
+.sort-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; align-items: stretch; }
+.sort-boxes.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sort-box { border: 3px dashed var(--brand); border-radius: 18px; background: #FFF8EE; padding: 8px; min-height: 190px; display: flex; flex-direction: column; gap: 6px; }
+.sort-box.is-answer { border-style: solid; border-color: var(--ok); background: var(--ok-soft); }
+.sort-label { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; font-size: 1.4em; font-weight: 700; }
+.sort-tip { margin: 0; text-align: center; color: var(--ink-soft); line-height: 1.9; }
+/* 步驟很多（理解提問加了文體訓練）：按鈕縮小，手機上才不會佔掉半個畫面 */
+.step-tabs.many { gap: 6px; }
+.step-tabs.many .step-tab { padding: 2px 12px; min-height: 40px; font-size: .85em; }
+@media (max-width: 600px) { .step-tabs.many { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; } .step-tabs.many .step-tab { flex: none; } }
+.sort-list { display: flex; flex-direction: column; gap: 6px; }
+.sort-placed { background: var(--ok-soft); border: 2px solid var(--ok); border-radius: 12px; padding: 4px 8px; line-height: 1.9; }
+.mem-card.text .mem-word { font-size: 1.15em; line-height: 1.9; text-align: center; padding: 0 4px 30px; }
+.mem-card.text { aspect-ratio: auto; min-height: 190px; }
+.mem-card.side-a:not(.open):not(.matched) { background: #E07A2E; }
+.mem-card.side-b:not(.open):not(.matched) { background: #3D7FB8; border-color: #B9D4EC; }
+@media (max-width: 600px) { .sort-label { font-size: 1.1em; } .sort-tip, .sort-placed { font-size: .85em; } .sort-box { padding: 4px; } .sort-card { font-size: 1.15em; } .mem-card.text .mem-word { font-size: .95em; } .mem-card.text { min-height: 170px; } .learn-text { font-size: 1.3em; } }

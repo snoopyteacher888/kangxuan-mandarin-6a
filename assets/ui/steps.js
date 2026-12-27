@@ -7,11 +7,17 @@
   function runSteps(main, ctx, activity, steps, again, extra) {
     steps = steps.filter(function (s) { return s.custom || s.make; });
     var r = H3A.quizgen.rng(Date.now() & 0xffffffff);
-    var done = {}, items = [], startedAt = Date.now(), cur = -1;
-    var start = Math.max(0, steps.map(function (s) { return s.key; }).indexOf(ctx.params && ctx.params.step));
+    var done = {}, byStep = {}, startedAt = Date.now(), cur = -1;
+    /* extra.resume：步驟很多的活動，做完一步就記住，下次從沒做完的那一步接著做；整個做完才清掉 */
+    var keepKey = extra && extra.resume ? 'resume.' + (ctx.student || 'guest') + '.' + ctx.lessonId + '.' + activity : null;
+    var kept = keepKey ? H3A.store.get(keepKey, {}) : {};
+    steps.forEach(function (s) { if (kept[s.key]) { done[s.key] = true; byStep[s.key] = kept[s.key]; } });
+    var keys = steps.map(function (s) { return s.key; });
+    var start = keys.indexOf(ctx.params && ctx.params.step);
+    if (start < 0) start = Math.max(0, keys.indexOf(keys.filter(function (k) { return !done[k]; })[0]));
 
     H3A.ui.clear(main);
-    var tabs = h('div', { class: 'step-tabs', role: 'tablist' });
+    var tabs = h('div', { class: 'step-tabs' + (steps.length > 6 ? ' many' : ''), role: 'tablist' });
     var bar = h('div', { class: 'step-bar' }, h('span', { class: 'step-bar-fill' }));
     var boxNo = h('span', { class: 'step-no' }), boxText = h('span', { class: 'step-text' });
     var box = h('div', { class: 'step-box' }, h('div', { class: 'step-main' }, h('div', { class: 'step-label' }, '☑ 現在要做什麼　', boxNo), boxText));
@@ -34,6 +40,8 @@
       cur = i;
       var s = steps[i];
       drawTabs();
+      /* 按鈕排成一排的時候，把現在這一步捲到看得到的地方 */
+      tabs.scrollLeft = tabs.children[i].offsetLeft - tabs.offsetLeft - 40;
       boxNo.textContent = '第 ' + (i + 1) + '／' + steps.length + ' 步';
       boxText.textContent = s.name + '：' + s.say;
       boxSayText = s.name + '。' + s.say;
@@ -47,10 +55,15 @@
     function finish(i, list) {
       if (i !== cur) return;
       done[steps[i].key] = true;
-      items = items.concat(list || []);
+      byStep[steps[i].key] = list || [];
       /* 自己畫畫面的步驟（例如翻牌）沒有經過一題一題的作答，在這裡把錯的記進錯題複習 */
       if (steps[i].custom) (list || []).forEach(function (x) { if (x.result !== 'first') H3A.ui.addMiss(ctx, x.q); });
-      if (i + 1 < steps.length) return between(i + 1);
+      if (i + 1 < steps.length) {
+        if (keepKey) H3A.store.set(keepKey, byStep);
+        return between(i + 1);
+      }
+      if (keepKey) H3A.store.remove(keepKey);
+      var items = steps.reduce(function (all, s) { return all.concat(byStep[s.key] || []); }, []);
       var results = items.map(function (x) { return x.result; });
       var rate = H3A.scoring.firstTryRate(results);
       H3A.ui.finishActivity(main, ctx, activity, { items: items, firstTryRate: rate, stars: H3A.scoring.starsFor(rate), score: null,

@@ -100,7 +100,7 @@
     function show() {
       var q = questions[idx];
       if (q.type === 'learn') return showLearn(q);
-      var speak = q.type === 'speak' || q.type === 'order' || q.type === 'fix' || q.type === 'match' || q.type === 'fill';
+      var speak = q.type === 'speak' || q.type === 'order' || q.type === 'fix' || q.type === 'match' || q.type === 'fill' || q.type === 'sort';
       var hs = speak ? null : H3A.hints.create(q.options.length - (q.alsoRight || []).length, q.answer);
       var hints = speak ? q.hints : q.hints || (ctx.lesson && q.evidence ? H3A.wordq.readingHints(ctx.lesson, q, ctx.words) : null) ||
         { h1: { text: '再想想看。' }, h2: { text: '再仔細看一次題目。' }, teach: { text: '答案是「' + q.options[q.answer].text + '」。' } };
@@ -183,10 +183,11 @@
         hs = H3A.hints.pickWrong(hs, i);
         hs.disabled.forEach(function (d) { buttons[d].classList.add('is-off'); buttons[d].disabled = true; });
         buttons[i].classList.remove('shake'); void buttons[i].offsetWidth; buttons[i].classList.add('shake');
-        nextHint(false);
+        nextHint(false, q.options[i].note);
       }
       /* 下一層提示：答錯（asked=false）或自己按 💡（asked=true）都往上一層；第 3 層是「老師教你」 */
-      function nextHint(asked) {
+      /* note：這個錯的選項為什麼不對（大意小偵探），答錯時直接說給學生聽 */
+      function nextHint(asked, note) {
         if (H3A.hints.mustTeach(hs)) {
           /* 老師教你：標出答案並說明，按「我懂了」才算完成這題 */
           locked = true;
@@ -205,6 +206,7 @@
           var alt = hints.h3 || hints.h1;
           if (alt && alt.text !== hints.h2.text) { hint = {}; for (var k in alt) hint[k] = alt[k]; if (!hint.para && hints.h2.para) hint.para = hints.h2.para; }
         }
+        if (note) hint = { text: note, para: hint.para };
         if (hint.showText) { promptText.hidden = false; if (showBtn) showBtn.remove(); }
         H3A.ui.showHint(feedback, hint, ctx, asked);
       }
@@ -215,8 +217,9 @@
       }
 
       var bulb = practice && !speak ? h('button', { type: 'button', class: 'hint-btn', 'aria-label': '提示', onclick: askHint }, '💡') : null;
-      var grid = h('div', { class: q.type === 'order' ? 'order-area' : q.type === 'fix' ? 'fix-area' : q.type === 'match' ? 'match-area' : q.type === 'fill' ? 'fill-area' : speak ? 'speak-area' : 'options' + (q.list ? ' list' : '') + (q.optionsClass ? ' ' + q.optionsClass : '') });
+      var grid = h('div', { class: q.type === 'order' ? 'order-area' : q.type === 'fix' ? 'fix-area' : q.type === 'match' ? 'match-area' : q.type === 'fill' ? 'fill-area' : q.type === 'sort' ? 'sort-area' : speak ? 'speak-area' : 'options' + (q.list ? ' list' : '') + (q.optionsClass ? ' ' + q.optionsClass : '') });
       if (q.type === 'fill') H3A.ui.fillQuestion(grid, ctx, q, function (result, wrong) { done(result, wrong); }, feedback);
+      else if (q.type === 'sort') H3A.ui.sortQuestion(grid, ctx, q, function (list) { done(null, [], { items: list }); }, feedback);
       else if (q.type === 'match') H3A.ui.matchQuestion(grid, ctx, q, function (list) { done(null, [], { items: list }); }, feedback);
       else if (q.type === 'fix') H3A.ui.fixQuestion(grid, ctx, q, function (result, wrong) { done(result, wrong); }, feedback);
       else if (q.type === 'order') H3A.ui.orderQuestion(grid, ctx, q, function (result) { done(result, []); }, feedback);
@@ -317,8 +320,8 @@
       main.appendChild(grid);
       main.appendChild(h('div', { class: 'next-bar' }, nextBtn));
       /* quiet：視覺提示夠清楚的題目（例如組合字），一開始不自動念題目 */
-      /* 空格跟選項一樣大 */
-      if (slot && buttons.length) setTimeout(function () {
+      /* 空格跟選項一樣大（長句子的題目不用：空格照放進去的句子長高） */
+      if (slot && buttons.length && q.optionsClass !== 'long') setTimeout(function () {
         var w = 0, ht = 0;
         buttons.forEach(function (b) { var r = b.getBoundingClientRect(); w = Math.max(w, r.width); ht = Math.max(ht, r.height); });
         if (w) { slot.style.width = w + 'px'; slot.style.height = ht + 'px'; }
